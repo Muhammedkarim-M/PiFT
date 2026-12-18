@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiFT</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
+body{min-height:100vh;color:#fff;background:
+ radial-gradient(ellipse 40% 70% at 55% 70%,rgba(30,110,255,.55),transparent 70%),
+ radial-gradient(ellipse 25% 50% at 40% 90%,rgba(20,80,220,.45),transparent 70%),
+ radial-gradient(ellipse 30% 40% at 20% 10%,rgba(30,80,200,.25),transparent 70%),#05070d;background-attachment:fixed}
+.page{display:none;padding:20px 40px 40px;max-width:1300px;margin:auto}
+.page.active{display:block}
+h1.logo{text-align:center;font-size:120px;font-weight:800;letter-spacing:-4px;line-height:1;
+ background:linear-gradient(#fff,#999);-webkit-background-clip:text;color:transparent}
+.row{display:flex;gap:50px;margin-top:30px;align-items:flex-start;flex-wrap:wrap}
+.left{width:420px}.right{flex:1;min-width:320px}
+.preview{width:100%;height:240px;border-radius:6px;overflow:hidden;background:#000;border:2px solid transparent}
+.preview.over{border-color:#5fb0ff;box-shadow:0 0 22px #2b7bff}
+.preview img{width:100%;height:100%;object-fit:cover}
+textarea{width:100%;height:240px;border-radius:26px;border:none;padding:22px;font-size:17px;background:#cbd2da;color:#111;resize:none;outline:none}
+.pill{display:inline-block;padding:9px 22px;border-radius:30px;border:2px solid #fff;background:#0b3d91;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:18px;user-select:none}
+.pill:hover{background:#1456c8}
+.pill.light{background:#eee;color:#111;border-color:#ccc}
+.pill.active{box-shadow:0 0 18px #2b7bff}
+.pill.light.active{background:#fff;box-shadow:0 0 18px #fff}
+.bottom{display:flex;justify-content:flex-end;margin-top:30px}
+h2.title{text-align:center;font-size:42px;font-weight:600;color:#cfd8ff}
+h2.title span{color:#2b6cff}
+.pills{display:flex;justify-content:center;gap:40px;margin:25px 0}
+.pills .pill{margin:0;font-size:20px;padding:10px 40px;cursor:default}
+.cards{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.card{width:400px;min-height:340px;border-radius:10px;position:relative}
+.card.glass{background:rgba(20,40,110,.45);border:1px solid #2b5cff;padding:26px}
+.card.chart{background:#4a7df5;padding:14px}
+.imgwrap{position:relative;display:inline-block;width:100%}
+.imgwrap img{width:100%;display:block;border-radius:4px}
+.box{position:absolute;border:2px solid;pointer-events:none}
+.box span{position:absolute;top:-19px;left:-2px;font-size:11px;font-weight:700;padding:1px 5px;color:#000;white-space:nowrap}
+.cap{margin-top:10px;font-size:16px;color:#dfe6ff}
+.card h3{font-size:15px;font-weight:600;letter-spacing:.5px;margin:16px 0 8px}
+.card h3:first-child{margin-top:0}
+.card hr{border:none;border-top:1px solid #2b6cff;margin:0 0 10px}
+.card p{font-size:15px;line-height:1.5;color:#e6ebff}
+.big{font-size:34px;font-weight:700;color:#5fb0ff}
+.proof{margin-top:30px;background:rgba(20,40,110,.35);border:1px solid #2b5cff;border-radius:12px;padding:22px}
+.proof h3{margin-bottom:12px}
+.chip{display:inline-block;margin:4px;padding:5px 14px;border-radius:20px;font-size:15px;background:#12337a;border:1px solid #3d6df0}
+.chip.p{background:#0f6b3a;border-color:#00e07a}
+.chip.n{background:#7a1b1b;border-color:#ff5a5a}
+.acts{display:flex;gap:14px;flex-wrap:wrap}
+#loading{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9;align-items:center;justify-content:center;font-size:26px}
+</style>
+</head>
+<body>
+<div id="loading">Tahlil qilinmoqda... kuting</div>
+
+<!-- 1-SAHIFA -->
+<div class="page active" id="p1">
+  <h1 class="logo">PiFT</h1>
+  <div class="row">
+    <div class="left">
+      <div class="preview" id="preview">
+        <svg viewBox="0 0 400 240" width="100%" height="100%" preserveAspectRatio="none">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#f4fbff"/></linearGradient></defs>
+          <rect width="400" height="240" fill="url(#g)"/>
+          <ellipse cx="80" cy="35" rx="30" ry="12" fill="#fff"/><ellipse cx="190" cy="40" rx="35" ry="14" fill="#fff"/>
+          <path d="M0 180 Q80 140 160 175 T400 170 V240 H0Z" fill="#c9e27c"/>
+          <path d="M0 200 Q100 150 200 195 T400 190 V240 H0Z" fill="#8aa300"/>
+        </svg>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="pill" onclick="document.getElementById('file').click()">jpg.yuklash</div>
+    </div>
+    <div class="right">
+      <textarea id="text" placeholder="Rasmdagi hamma narsani adabiy tilda o'zbekcha tasvirlang (lotin yoki kirill). Bo'sh qoldirsangiz, model rasmga o'zi izoh yozadi."></textarea>
+    </div>
+  </div>
+  <div class="bottom"><div class="pill" onclick="analyze()">Tahlil</div></div>
+</div>
+
+<!-- 2-SAHIFA -->
+<div class="page" id="p2">
+  <h2 class="title"><span>TAHlil</span> Natijalari</h2>
+  <div class="pills">
+    <div class="pill" id="pPos">pozitiv</div>
+    <div class="pill light" id="pNeg">negativ</div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="imgwrap" id="resWrap"><img id="resImg"></div>
+      <div class="cap" id="simText"></div>
+      <div id="cnt" style="margin-top:8px"></div>
+    </div>
+    <div class="card chart"><canvas id="chart"></canvas></div>
+    <div class="card glass">
+      <h3>O'ZBEKCHA TAVSIF</h3><hr><p id="uzText"></p>
+      <h3>INGLIZCHA TAVSIF</h3><hr><p id="enText"></p>
+      <h3>РУССКОЕ ОПИСАНИЕ</h3><hr><p id="ruText"></p>
+      <div style="margin-top:16px">Moslik:</div><div class="big" id="simBig"></div>
+    </div>
+  </div>
+  <div class="proof">
+    <h3>Isbot: qaysi so'zlar natijaga ta'sir qildi</h3>
+    <div id="srcNote" style="margin-bottom:10px;color:#9fb4e8;font-size:14px"></div>
+    <div id="sentNums" style="margin-bottom:10px;color:#bcd"></div>
+    <div><b>Pozitivga olib kelgan so'zlar:</b> <span id="posWords"></span></div>
+    <div style="margin-top:8px"><b>Negativga olib kelgan so'zlar:</b> <span id="negWords"></span></div>
+  </div>
+  <div class="acts">
+    <div class="pill" onclick="goBack()">← Orqaga</div>
+    <div class="pill" onclick="downloadPDF()">⬇ PDF yuklab olish</div>
+  </div>
+</div>
+
+<script>
+let file = null, chart = null, lastData = null, curImg = null;
+const COLORS = ["#00c060","#b08cf5","#f5b86a","#ffd84a","#ff6b8a","#4cc9f0","#f72585","#90be6d"];
+const $ = id => document.getElementById(id);
+const DEFAULT_PREVIEW = $("preview").innerHTML;
+
+function show(id){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+/* ---- rasm tanlash va sudrab tashlash ---- */
+function setFile(f){
+  if (!f || !f.type.startsWith("image/")) return;
+  file = f;
+  $("preview").innerHTML = '<img src="' + URL.createObjectURL(f) + '">';
+}
+$("file").addEventListener("change", e => setFile(e.target.files[0]));
+const pv = $("preview");
+["dragenter","dragover"].forEach(ev => pv.addEventListener(ev, e => { e.preventDefault(); pv.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => pv.addEventListener(ev, e => { e.preventDefault(); pv.classList.remove("over"); }));
+pv.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+
+/* ---- Orqaga: eski rasm va izoh o'chadi ---- */
+function goBack(){
+  file = null; lastData = null; curImg = null;
+  $("file").value = ""; $("text").value = "";
+  $("preview").innerHTML = DEFAULT_PREVIEW;
+  if (chart) { chart.destroy(); chart = null; }
+  $("resImg").removeAttribute("src");
+  $("resWrap").querySelectorAll(".box").forEach(b => b.remove());
+  ["simText","simBig","enText","uzText","ruText","sentNums","srcNote","posWords","negWords","cnt"]
+    .forEach(id => { $(id).innerHTML = ""; });
+  show("p1");
+}
+
+/* ---- Tahlil ---- */
+async function analyze(){
+  if (!file) { alert("Avval rasm yuklang"); return; }
+  $("loading").style.display = "flex";
+  try{
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("text", $("text").value.trim());
+
+    const r = await fetch("/analyze", { method: "POST", body: fd });
+    const rawText = await r.text();
+    let j;
+    try { j = JSON.parse(rawText); } catch { throw new Error("Server JSON qaytarmadi: " + rawText.slice(0, 140)); }
+    if (!r.ok) throw new Error(j.detail || "server xatosi");
+
+    if (!Array.isArray(j.detections)) {
+      console.log("Kutilmagan /analyze javobi:", j);
+      throw new Error("Server javobida 'detections' yo'q. Eski backend ishlayotgan bo'lishi mumkin.");
+    }
+
+    if (curImg) URL.revokeObjectURL(curImg);
+    curImg = URL.createObjectURL(file);
+    render(j);
+  } catch (e) {
+    alert("Xato: " + e.message);
+  }
+  $("loading").style.display = "none";
+}
+
+const pw = a => a.filter(w => w.impact > 0.02).sort((x, y) => y.impact - x.impact).slice(0, 6);
+const nw = a => a.filter(w => w.impact < -0.02).sort((x, y) => x.impact - y.impact).slice(0, 6);
+const chips = (a, c) => a.length
+  ? a.map(w => '<span class="chip ' + c + '">' + w.word + " (" + (w.impact > 0 ? "+" : "") + w.impact + ")</span>").join("")
+  : "—";
+
+function render(d){
+  lastData = d;
+  $("resImg").src = curImg;
+
+  const detections = Array.isArray(d.detections) ? d.detections : [];
+  const objects    = Array.isArray(d.objects) ? d.objects : [];
+  const top        = Array.isArray(d.top) ? d.top : objects.slice(0, 5);
+  const words      = Array.isArray(d.words) ? d.words : [];
+  const s          = d.sentiment || { label: "neytral", positive: 0, neutral: 1, negative: 0 };
+
+  const wrap = $("resWrap");
+  wrap.querySelectorAll(".box").forEach(b => b.remove());
+  const labels = [...new Set(detections.map(x => x.label))];
+
+  detections.forEach(x => {
+    if (!Array.isArray(x.box) || x.box.length < 4) return;
+    const c = COLORS[labels.indexOf(x.label) % COLORS.length];
+    const b = document.createElement("div");
+    b.className = "box";
+    b.style.borderColor = c;
+    b.style.left = (x.box[0] * 100) + "%";
+    b.style.top = (x.box[1] * 100) + "%";
+    b.style.width = ((x.box[2] - x.box[0]) * 100) + "%";
+    b.style.height = ((x.box[3] - x.box[1]) * 100) + "%";
+    b.innerHTML = '<span style="background:' + c + '">' + x.label + " " + x.conf + "</span>";
+    wrap.appendChild(b);
+  });
+
+  const sim = d.similarity ?? 0;
+  $("simText").textContent = (d.auto ? "Izoh model tomonidan yozildi. " : "") + "Tavsif rasmga " + sim + "% mos";
+  $("simBig").textContent = sim + "%";
+  $("uzText").textContent = d.uzbek || "";
+  $("enText").textContent = d.english || "";
+  $("ruText").textContent = d.russian || "";
+  $("cnt").innerHTML = objects.map(o => '<span class="chip">' + o.label + ": " + o.count + " ta</span>").join("");
+
+  const pos = s.label === "pozitiv";
+  const neg = s.label === "negativ";
+  $("pPos").classList.toggle("active", pos);
+  $("pNeg").classList.toggle("active", neg);
+  $("srcNote").textContent =
+    "Model: cardiffnlp/twitter-xlm-roberta-base-sentiment (tayyor model, bazadan emas)." +
+    ((s.neutral ?? 0) >= Math.max(s.positive ?? 0, s.negative ?? 0)
+      ? " Matn asosan neytral: pozitiv va negativ farqi kichik."
+      : "");
+  $("sentNums").textContent =
+    "Pozitiv: " + (s.positive ?? 0) + "  |  Neytral: " + (s.neutral ?? 0) + "  |  Negativ: " + (s.negative ?? 0);
+  $("posWords").innerHTML = chips(pw(words), "p");
+  $("negWords").innerHTML = chips(nw(words), "n");
+
+  if (chart) chart.destroy();
+  chart = new Chart($("chart"), {
+    type: "pie",
+    data: {
+      labels: top.map(o => o.label + " " + o.percent + "%"),
+      datasets: [{ data: top.map(o => o.percent), backgroundColor: COLORS, borderColor: "#4a7df5" }]
+    },
+    options: {
+      plugins: {
+        title: { display: true, text: "Top-5 obyekt (rasm maydonining %)", color: "#fff" },
+        legend: { labels: { color: "#fff" } }
+      }
+    }
+  });
+  show("p2");
+}
+
+/* ---- PDF (matn rasm shaklida: kirill va o'zbek harflari buzilmaydi) ---- */
+function loadImg(src){
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = rej;
+    im.src = src;
+  });
+}
+async function annotated(d){
+  const img = await loadImg(curImg);
+  const sc = Math.min(1, 900 / img.width);
+  const c = document.createElement("canvas");
+  c.width = img.width * sc; c.height = img.height * sc;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, c.width, c.height);
+
+  const detections = Array.isArray(d.detections) ? d.detections : [];
+  const labels = [...new Set(detections.map(x => x.label))];
+  g.lineWidth = 2;
+  g.font = "bold 13px Arial";
+  detections.forEach(x => {
+    if (!Array.isArray(x.box) || x.box.length < 4) return;
+    const col = COLORS[labels.indexOf(x.label) % COLORS.length];
+    const X = x.box[0] * c.width, Y = x.box[1] * c.height;
+    const W = (x.box[2] - x.box[0]) * c.width, H = (x.box[3] - x.box[1]) * c.height;
+    g.strokeStyle = col;
+    g.strokeRect(X, Y, W, H);
+    const tx = x.label + " " + x.conf;
+    const tw = g.measureText(tx).width + 8;
+    g.fillStyle = col;
+    g.fillRect(X, Math.max(0, Y - 18), tw, 18);
+    g.fillStyle = "#000";
+    g.fillText(tx, X + 4, Math.max(13, Y - 5));
+  });
+  return { url: c.toDataURL("image/jpeg", 0.9), w: c.width, h: c.height };
+}
+function textBlock(title, text){
+  const W = 1000, PAD = 4;
+  const m = document.createElement("canvas").getContext("2d");
+  m.font = "22px Arial";
+  const lines = [];
+  let line = "";
+  String(text).split(/\s+/).forEach(w => {
+    const tx = line ? line + " " + w : w;
+    if (m.measureText(tx).width > W - 2 * PAD && line) { lines.push(line); line = w; }
+    else line = tx;
+  });
+  if (line) lines.push(line);
+  const H = 44 + lines.length * 30 + 10;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#0b3d91"; g.font = "bold 26px Arial"; g.fillText(title, PAD, 30);
+  g.fillStyle = "#111"; g.font = "22px Arial"; lines.forEach((l, i) => g.fillText(l, PAD, 64 + i * 30));
+  return { url: c.toDataURL("image/png"), ratio: H / W };
+}
+async function downloadPDF(){
+  const d = lastData;
+  if (!d || !chart) return;
+  try{
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+    const M = 15, PW = 180;
+    let y = 16;
+    const need = h => { if (y + h > 285) { pdf.addPage(); y = 16; } };
+    const block = (t, x) => { const b = textBlock(t, x), h = b.ratio * PW; need(h); pdf.addImage(b.url, "PNG", M, y, PW, h); y += h + 2; };
+
+    pdf.setFont("helvetica", "bold"); pdf.setFontSize(20);
+    pdf.text("PiFT - Tahlil natijalari", M, y + 6); y += 14;
+
+    const im = await annotated(d);
+    let iw = PW, ih = iw * im.h / im.w;
+    if (ih > 100) { ih = 100; iw = ih * im.w / im.h; }
+    pdf.addImage(im.url, "JPEG", M, y, iw, ih); y += ih + 6;
+
+    const objects = Array.isArray(d.objects) ? d.objects : [];
+    const words = Array.isArray(d.words) ? d.words : [];
+    const s = d.sentiment || { label: "neytral", positive: 0, neutral: 1, negative: 0 };
+
+    block("O'zbekcha tavsif", d.uzbek || "");
+    block("Inglizcha tavsif", d.english || "");
+    block("Русское описание", d.russian || "");
+    block("Moslik", (d.auto ? "Izoh model tomonidan yozildi. " : "") + "Tavsif rasmga " + (d.similarity ?? 0) + "% mos");
+    block("Obyektlar", objects.map(o => o.label + ": " + o.count + " ta, " + o.percent + "%").join("; ") || "-");
+
+    const cc = chart.canvas, tmp = document.createElement("canvas");
+    tmp.width = cc.width; tmp.height = cc.height;
+    const tg = tmp.getContext("2d");
+    tg.fillStyle = "#4a7df5"; tg.fillRect(0, 0, tmp.width, tmp.height);
+    tg.drawImage(cc, 0, 0);
+    const cw = 110, ch = cw * tmp.height / tmp.width;
+    need(ch + 4);
+    pdf.addImage(tmp.toDataURL("image/png"), "PNG", M, y, cw, ch); y += ch + 6;
+
+    const f = a => a.length ? a.map(w => w.word + " (" + w.impact + ")").join(", ") : "-";
+    block("Sentiment", "Natija: " + s.label + ". Pozitiv " + s.positive + ", neytral " + s.neutral + ", negativ " + s.negative + ".");
+    block("Pozitivga olib kelgan so'zlar", f(pw(words)));
+    block("Negativga olib kelgan so'zlar", f(nw(words)));
+
+    pdf.save("PiFT-tahlil.pdf");
+  } catch (e) {
+    alert("PDF xatosi: " + e.message);
+  }
+}
+</script>
+</body>
+</html>
